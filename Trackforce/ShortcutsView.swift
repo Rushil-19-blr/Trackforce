@@ -62,22 +62,22 @@ struct ShortcutsView: View {
     }
 
     private func feedbackIcon(for text: String) -> String {
-        if text.contains("Launched") || text.contains("Threshold set") || text.contains("Pasted") {
+        if text.contains("Launched") || text.contains("Threshold set") || text.contains("Pasted") || text.contains("Executed") {
             return "checkmark.circle.fill"
         } else if text.contains("disabled") {
             return "pause.circle.fill"
-        } else if text.contains("Failed") || text.contains("not found") {
+        } else if text.contains("Failed") || text.contains("not found") || text.contains("Error") {
             return "xmark.circle.fill"
         }
         return "info.circle.fill"
     }
 
     private func feedbackColor(for text: String) -> Color {
-        if text.contains("Launched") || text.contains("Threshold set") || text.contains("Pasted") {
+        if text.contains("Launched") || text.contains("Threshold set") || text.contains("Pasted") || text.contains("Executed") {
             return .green
         } else if text.contains("disabled") {
             return .orange
-        } else if text.contains("Failed") || text.contains("not found") {
+        } else if text.contains("Failed") || text.contains("not found") || text.contains("Error") {
             return .red
         }
         return .blue
@@ -266,7 +266,8 @@ struct AddShortcutOverlay: View {
                     Text("Launch App").tag(0)
                     Text("Paste Text").tag(1)
                     Text("Mac Shortcut").tag(2)
-                }.pickerStyle(.segmented).frame(width: 260)
+                    Text("AppleScript").tag(3)
+                }.pickerStyle(.segmented).frame(width: 300)
 
                 if viewModel.newShortcutType == 0 {
                     Picker("Application", selection: $viewModel.selectedAppIndex) {
@@ -277,12 +278,20 @@ struct AddShortcutOverlay: View {
                 } else if viewModel.newShortcutType == 1 {
                     TextField("Text to paste", text: $viewModel.newShortcutText)
                         .textFieldStyle(.roundedBorder).frame(width: 260)
-                } else {
+                } else if viewModel.newShortcutType == 2 {
                     Picker("Shortcut", selection: $viewModel.selectedMacShortcutIndex) {
                         ForEach(viewModel.availableMacShortcuts.indices, id: \.self) { i in
                             Text(viewModel.availableMacShortcuts[i]).tag(i)
                         }
                     }.frame(width: 260)
+                } else {
+                    TextEditor(text: $viewModel.newShortcutText)
+                        .font(.system(size: 11, design: .monospaced))
+                        .frame(height: 80)
+                        .padding(4)
+                        .background(Color.black.opacity(0.1))
+                        .cornerRadius(8)
+                        .frame(width: 300)
                 }
 
                 HStack(spacing: 12) {

@@ -111,25 +111,9 @@ struct ForceDrawView: View {
                 
                 let appName = getAppName(for: shortcut.wrappedValue.action)
                 Menu {
-                    Section("Installed Apps") {
-                        ForEach(viewModel.installedApps, id: \.bundleIdentifier) { app in
-                            Button {
-                                shortcut.wrappedValue.action = .launchApp(bundleIdentifier: app.bundleIdentifier, appName: app.name)
-                                viewModel.objectWillChange.send() // Force save
-                            } label: {
-                                Label(app.name, systemImage: "app")
-                            }
-                        }
-                    }
-                    
-                    Section("Native Shortcuts") {
-                        ForEach(viewModel.availableMacShortcuts, id: \.self) { name in
-                            Button {
-                                shortcut.wrappedValue.action = .runMacShortcut(name: name)
-                                viewModel.objectWillChange.send() // Force save
-                            } label: {
-                                Label(name, systemImage: "command")
-                            }
+                    ForEach(viewModel.installedApps, id: \.url) { app in
+                        Button(app.name) {
+                            shortcut.wrappedValue.action = .launchApp(bundleIdentifier: app.bundleIdentifier, appName: app.name)
                         }
                     }
                 } label: {
@@ -148,16 +132,6 @@ struct ForceDrawView: View {
             Spacer()
 
             Toggle("", isOn: shortcut.isEnabled).toggleStyle(.switch).labelsHidden()
-
-            Button {
-                viewModel.removeGestureShortcut(id: shortcut.wrappedValue.id)
-            } label: {
-                Image(systemName: "trash")
-                    .foregroundColor(.red.opacity(0.8))
-                    .font(.system(size: 12))
-            }
-            .buttonStyle(.plain)
-            .padding(.leading, 8)
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .liquidGlassRounded(cornerRadius: 14)
